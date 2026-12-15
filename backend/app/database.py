@@ -1,5 +1,4 @@
 from collections.abc import Generator
-from functools import lru_cache
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
@@ -33,9 +32,8 @@ def check_db_connection() -> bool:
     return True
 
 
-@lru_cache
 def get_supabase_admin() -> Client:
-    """Service-role Supabase client for storage, admin auth, and ingestion."""
+    """Return a fresh service-role Supabase client so user auth calls never mutate storage headers."""
     return create_client(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_ROLE_KEY)
 
 
