@@ -256,17 +256,30 @@ async def upload_profile_avatar(
     sb = get_supabase_admin()
     avatar_path = f"{ctx.user.organization_id}/avatars/{ctx.user.id}.{ext}"
 
-    sb.storage.from_(settings.STORAGE_BUCKET).upload(
-        path=avatar_path,
-        file=content,
-        file_options={"content-type": allowed[ext], "upsert": "true"},
-    )
+    try:
+        sb.storage.from_(settings.STORAGE_BUCKET).upload(
+            path=avatar_path,
+            file=content,
+            file_options={"content-type": allowed[ext], "upsert": "true"},
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Storage upload failed: {exc}",
+        ) from exc
 
-    db.execute(
-        text("UPDATE public.profiles SET avatar_path = :apath WHERE id = :uid"),
-        {"apath": avatar_path, "uid": str(ctx.user.id)},
-    )
-    db.commit()
+    try:
+        db.execute(
+            text("UPDATE public.profiles SET avatar_path = :apath WHERE id = :uid"),
+            {"apath": avatar_path, "uid": str(ctx.user.id)},
+        )
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Profile update failed: {exc}",
+        ) from exc
 
     return load_user_profile(db, str(ctx.user.id), ctx.user.email)
 
