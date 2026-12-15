@@ -1,0 +1,13 @@
+.env
+.env.local
+*.pyc
+__pycache__/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+*.log
+.python-version
+node_modules/
+dist/
+.pytest_cache/

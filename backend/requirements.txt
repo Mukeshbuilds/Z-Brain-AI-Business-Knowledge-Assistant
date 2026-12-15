@@ -1,0 +1,15 @@
+fastapi==0.129.0
+uvicorn[standard]==0.41.0
+pydantic==2.12.5
+pydantic-settings==2.13.1
+python-dotenv==1.1.0
+python-multipart==0.0.20
+SQLAlchemy==2.0.46
+psycopg2-binary==2.9.11
+supabase==2.34.1
+google-genai>=1.0.0
+pymupdf>=1.25.0
+python-docx==1.2.0
+openpyxl==3.1.5
+httpx>=0.28.0
+pytest==9.0.2
